@@ -1,4 +1,5 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {Link} from "react-router-dom";
 import type {Bot} from "../../models/Bot";
 import {getAllBots} from "../../services/botService";
@@ -10,11 +11,10 @@ function BotsPage() {
     const [bots, setBots] = useState<Bot[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
-    
-    useEffect(() => {
-        getAllBots().then(setBots);
-    }, []);
 
+    const state = usePageLoad(getAllBots, setBots);
+
+    if (state) return state;
 
     const filteredBots = bots.filter((bot) => {
 

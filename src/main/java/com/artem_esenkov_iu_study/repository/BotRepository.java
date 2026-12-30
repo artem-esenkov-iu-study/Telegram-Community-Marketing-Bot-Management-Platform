@@ -5,6 +5,6 @@ import com.artem_esenkov_iu_study.model.Bot;
 
 public interface BotRepository extends JpaRepository<Bot, Long> {
 
-    long countByStatus(String status);
+    long countByStatusIgnoreCase(String status);
 
 }

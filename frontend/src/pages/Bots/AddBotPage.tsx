@@ -1,6 +1,7 @@
 import {useState} from "react"
 import {addBot} from "../../services/botService"
 import {useNavigate} from "react-router-dom";
+import {getApiError} from "../../api/getApiError";
 import "../../components/ui/Form.css";
 import "../../components/ui/Button.css";
 
@@ -28,11 +29,11 @@ function AddBotPage() {
                 botToken,
             });
 
+            setBotToken("");
             navigate("/bots");
 
-        } catch (error) {
-            console.error(error);   
-            alert("Failed to add bot");
+        } catch (error) {  
+            alert(getApiError(error, "Failed to add bot"));
         }
 
     };
@@ -61,12 +62,17 @@ function AddBotPage() {
                 </div>
 
                 <div className="form-group">
-                    <label>Telegram token</label>
+                    <label htmlFor="botToken">Telegram Bot Token</label>
                     <input
+                        id="botToken"
+                        type="password"
                         value={botToken}
                         onChange={(e) => setBotToken(e.target.value)}
+                        autoComplete="new-password"
+                        spellCheck={false}
                         required
                     />
+                    <small>Your token will be encrypted before storage.</small>
                 </div>
 
                 <div className="form-group">

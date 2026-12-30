@@ -1,10 +1,17 @@
-import type {Bot} from "../models/Bot";
+import type {Bot, CreateBotRequest, UpdateBotRequest} from "../models/Bot";
 import api from "../api/axios";
 
 export const addBotToCommunity = async (communityId: number, botId: number): Promise<Bot> => {
 
     const response = await api.post(`/communities/${communityId}/bots/${botId}`);
     return response.data;
+
+};
+
+
+export const removeBotFromCommunity = async (communityId: number, botId: number): Promise<void> => {
+
+    await api.delete(`/communities/${communityId}/bots/${botId}`);
 
 };
 
@@ -32,17 +39,16 @@ export const deleteBot = async (id: number) => {
 };
 
 
-export const addBot = async (bot: Bot) => {
+export const addBot = async (bot: CreateBotRequest): Promise<Bot> => {
 
-    const response = await api.post("/bots", bot);
+    const response = await api.post<Bot>("/bots", bot);
     return response.data;
-
 };
 
 
-export const editBot = async (id:number, bot: Bot): Promise<Bot> => {
+export const editBot = async (id:number, bot: UpdateBotRequest): Promise<Bot> => {
 
-    const response = await api.put(`/bots/${id}`, bot);
+    const response = await api.put<Bot>(`/bots/${id}`, bot);
     return response.data;
 
 };

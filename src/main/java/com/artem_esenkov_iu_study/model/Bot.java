@@ -10,6 +10,10 @@ import jakarta.persistence.GenerationType;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Column;
+import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 @Entity
 @Table(name = "bots")
@@ -24,8 +28,13 @@ public class Bot {
     private String description;
     private String status;
 
+    @Transient
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String botToken;
+
+    @JsonIgnore
+    @Column(name = "bot_token_encrypted", columnDefinition = "TEXT")
+    private String encryptedBotToken;
 
     public Bot() {}
 
@@ -70,7 +79,16 @@ public class Bot {
         return botToken;
     }
 
+    public String getEncryptedBotToken() {
+        return encryptedBotToken;
+    }
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isTokenConfigured() {
+        return encryptedBotToken != null && !encryptedBotToken.isBlank();
+    }
+
+    
 
     public void setId(Long id) {
         this.id = id;
@@ -98,6 +116,10 @@ public class Bot {
 
     public void setBotToken(String botToken) {
         this.botToken = botToken;
+    }
+
+    public void setEncryptedBotToken(String encryptedBotToken) {
+        this.encryptedBotToken = encryptedBotToken;
     }
 
 

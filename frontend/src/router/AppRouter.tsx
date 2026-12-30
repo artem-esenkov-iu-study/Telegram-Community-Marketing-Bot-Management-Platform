@@ -11,6 +11,7 @@ import CampaignsPage from "../pages/Campaigns/CampaignsPage";
 import BotDetailsPage from "../pages/Bots/BotDetailsPage";
 import AddBotPage from "../pages/Bots/AddBotPage";
 import EditBotPage from "../pages/Bots/EditBotPage";
+import NotFoundPage from "../pages/NotFoundPage";
 
 function AppRouter() {
 
@@ -29,6 +30,7 @@ function AppRouter() {
                     <Route path="/bots/add" element={<AddBotPage />} />
                     <Route path="/bots/:id/edit" element={<EditBotPage />} />
                     <Route path="campaigns" element={<CampaignsPage />} />
+                    <Route path="*" element={<NotFoundPage />}/>
                 </Route>
             </Routes>
 

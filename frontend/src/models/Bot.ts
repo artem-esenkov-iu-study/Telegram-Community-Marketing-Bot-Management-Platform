@@ -9,6 +9,9 @@ export interface Bot {
     description: string;
     status: string;
     community?: Community | null;
-    botToken: string;
+    tokenConfigured: boolean;
     
 }
+
+export type CreateBotRequest = Omit<Bot, "id" | "community" | "tokenConfigured"> & {botToken: string;};
+export type UpdateBotRequest = Omit<Bot, "id" | "community" | "tokenConfigured"> & {botToken?: string;};

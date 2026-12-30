@@ -1,6 +1,8 @@
-import {useState, useEffect} from "react"
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {editCommunity, getCommunityById} from "../../services/communityService"
 import {useNavigate, useParams} from "react-router-dom";
+import {getApiError} from "../../api/getApiError";
 import "../../components/ui/Form.css";
 import "../../components/ui/Button.css";
 
@@ -15,23 +17,17 @@ function EditCommunityPage() {
     const navigate = useNavigate();
     const {id} = useParams<{id: string}>();
 
+    const state = usePageLoad(() => getCommunityById(Number(id)), (community) => {
 
-    useEffect(() => {
+        setName(community.name);
+        setTelegramLink(community.telegramLink);
+        setCategory(community.category);
+        setDescription(community.description ?? "");
+        setChatId(community.chatId);
+        setStatus(community.status);
+    });
 
-        if (!id) return;
-
-        getCommunityById(Number(id)).then((community) => {
-
-            setName(community.name);
-            setTelegramLink(community.telegramLink);
-            setCategory(community.category);
-            setDescription(community.description ?? "");
-            setChatId(community.chatId);
-
-        });
-
-    }, [id]);
-
+    if (state) return state;
 
     const handleSubmit = async (e: React.FormEvent) => {
 
@@ -40,22 +36,18 @@ function EditCommunityPage() {
         try {
 
             await editCommunity(Number(id), {
-                id: Number(id),
                 name,
                 telegramLink,
                 category,
                 description,
-                status: "active",
-                memberCount: "0",
+                status,
                 chatId,
-                bots: []
             });
 
             navigate(`/communities/${id}`);
 
         } catch (error) {
-            console.error(error);   
-            alert("Failed to edit community");
+            alert(getApiError(error, "Failed to edit community"));
         }
 
     };

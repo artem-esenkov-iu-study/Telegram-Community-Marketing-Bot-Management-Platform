@@ -1,5 +1,5 @@
 import api from "../api/axios";
-import type {Community} from "../models/Community";
+import type {Community, UpdateCommunityRequest, CreateCommunityRequest} from "../models/Community";
 
 export const getAllCommunities = async (): Promise<Community[]> => {
 
@@ -17,9 +17,9 @@ export const getCommunityById = async (id: number): Promise<Community> => {
 };
 
 
-export const addCommunity = async (community: Community) => {
+export const addCommunity = async (community: CreateCommunityRequest): Promise<Community> => {
 
-    const response = await api.post("/communities", community);
+    const response = await api.post<Community>("/communities", community);
     return response.data;
 
 };
@@ -32,9 +32,16 @@ export const deleteCommunity = async (id: number): Promise<void> => {
 };
 
 
-export const editCommunity = async (id: number, community: Community): Promise<Community> => {
+export const editCommunity = async (id: number, community: UpdateCommunityRequest): Promise<Community> => {
 
     const response = await api.put(`/communities/${id}`, community);
     return response.data;
+
+};
+
+
+export const sendMessageToCommunity = async (communityId: number, botId: number, message: string): Promise<void> => {
+
+    await api.post(`/communities/${communityId}/send-message`, {botId, message});
 
 };

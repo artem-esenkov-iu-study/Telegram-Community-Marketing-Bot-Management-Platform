@@ -1,4 +1,5 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {getAllCommunities} from "../../services/communityService";
 import type {Community} from "../../models/Community";
 import {Link} from "react-router-dom";
@@ -11,9 +12,9 @@ function CommunitiesPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
 
-    useEffect(() => {
-        getAllCommunities().then(setCommunities);      
-    }, []);
+    const state = usePageLoad(getAllCommunities, setCommunities);
+
+    if (state) return state;
 
     const filteredCommunities = communities.filter((community) => {    
         

@@ -5,6 +5,6 @@ import com.artem_esenkov_iu_study.model.Community;
 
 public interface CommunityRepository extends JpaRepository<Community, Long> {
 
-    long countByStatus(String status);
+    long countByStatusIgnoreCase(String status);
 
 }

@@ -1,6 +1,8 @@
-import {useState, useEffect} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {useNavigate, useParams} from "react-router-dom";
 import {addBotToCommunity, getAllBots} from "../../services/botService";
+import {getApiError} from "../../api/getApiError";
 import type {Bot} from "../../models/Bot";
 import "../../components/ui/Form.css";
 import "../../components/ui/Button.css";
@@ -12,23 +14,11 @@ function AddBotToCommunityPage() {
     const [bots, setBots] = useState<Bot[]>([]);
     const [selectedBotId, setSelectedBotId] = useState("");
 
+    const state = usePageLoad(getAllBots, data => {
+        setBots(data.filter(bot => bot.community == null));
+    });
 
-    useEffect(() => {
-
-        const fetchBots = async () => {
-
-            try {
-                const data = await getAllBots();
-                setBots(data);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
-        fetchBots();
-        
-    }, []);
-
+    if (state) return state;
 
     const handleSubmit = async (e: React.FormEvent) => {
 
@@ -44,8 +34,7 @@ function AddBotToCommunityPage() {
 
         } catch (error) {
             
-            console.error(error);
-            alert("Failed to add bot");
+            alert(getApiError(error, "Failed to add bot to community"));
 
         }
 
@@ -65,7 +54,7 @@ function AddBotToCommunityPage() {
                         required
                     >
                         <option value="">
-                            Choose bot...
+                           {bots.length === 0 ? "No available bots" : "Choose bot..."}
                         </option>
                         {bots.map(bot => (
                             <option

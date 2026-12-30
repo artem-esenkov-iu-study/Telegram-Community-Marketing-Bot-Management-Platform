@@ -20,7 +20,7 @@ public class DashboardStats {
         return totalSubscribers;
     }
 
-    public Long getActiveCampaings() {
+    public Long getActiveCampaigns() {
         return activeCampaigns;
     }
 
@@ -37,7 +37,7 @@ public class DashboardStats {
         this.totalSubscribers = totalSubscribers;
     }
 
-    public void setActiveCampaings(long activeCampaigns) {
+    public void setActiveCampaigns(long activeCampaigns) {
         this.activeCampaigns = activeCampaigns;
     }
 

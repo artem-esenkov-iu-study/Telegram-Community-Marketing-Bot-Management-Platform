@@ -1,7 +1,10 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {useParams, useNavigate} from "react-router-dom";
-import {getCommunityById, deleteCommunity} from "../../services/communityService";
+import {getCommunityById, deleteCommunity, sendMessageToCommunity} from "../../services/communityService";
+import {removeBotFromCommunity} from "../../services/botService";
 import type {Community} from "../../models/Community";
+import {getApiError} from "../../api/getApiError";
 import "../../components/ui/DetailsPage.css";
 import "../../components/ui/Button.css";
 import "../../components/ui/Table.css";
@@ -15,15 +18,9 @@ function CommunityDetailsPage() {
     const [message, setMessage] = useState("");
     const [selectedBotId, setSelectedBotId] = useState<number | "">("");
 
+    const state = usePageLoad(() => getCommunityById(Number(id)), setCommunity);
 
-    useEffect(() => {
-        if (id) {getCommunityById(Number(id)).then(setCommunity);}
-    }, [id]);
-
-    if (!community) {
-        return <div>Loading...</div>;
-    }
-
+    if (state || !community) return state;
 
     const handleDelete = async () => {
 
@@ -36,8 +33,8 @@ function CommunityDetailsPage() {
             if (!community?.id) return;
             await deleteCommunity(community.id);
             navigate("/communities");
-        } catch {
-            alert("Failed to delete community");
+        } catch (error) {
+            alert(getApiError(error, "Failed to delete community"));
         }
 
     };
@@ -59,38 +56,63 @@ function CommunityDetailsPage() {
     };
 
 
+    const handleRemoveBot = async (botId: number, botName: string) => {
+
+        if (!community?.id) return;
+
+        const confirmed = window.confirm(`Disconnect bot "${botName}" from this community?`);
+        
+        if (!confirmed) return;
+
+        try {
+
+            await removeBotFromCommunity(community.id, botId);
+
+            setCommunity(previous => {
+
+                if (!previous) return null;
+
+                return {...previous, bots: previous.bots.filter(bot => bot.id !== botId)};
+
+            });
+
+            if (selectedBotId === botId) {setSelectedBotId("");}
+
+        } catch (error) {
+            alert(getApiError(error, "Failed to disconnect bot"));
+        }
+
+    };
+
+
     const handleSendMessage = async () => {
 
-    if (!community) return;
-
-    try {
+        if (!community?.id) return;
 
         if (!selectedBotId) {
             alert("Please select a bot");
             return;
         }
 
-        await fetch(
-            `http://localhost:8080/communities/${community.id}/send-message`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    message: message,
-                    botId: selectedBotId,
-                }),
-            }
-        );
-        alert("Message sent");
-        setMessage("");
-    } catch {
-        alert("Failed to send message");
-    }
+        if (!message.trim()) {
+            alert("Message cannot be empty");
+            return;
+        }
 
-};
+        try {
 
+            await sendMessageToCommunity(community.id, selectedBotId, message.trim());
+
+            alert("Message sent");
+            setMessage("");
+
+        } catch (error) {
+            alert(getApiError(error, "Failed to send message"));
+        }
+
+    };
+
+    const activeBots = community.bots.filter(bot => bot.status === "active");
 
     return (
         <div className="details-card">
@@ -128,9 +150,9 @@ function CommunityDetailsPage() {
                     value={selectedBotId}
                     onChange={(e) => setSelectedBotId(Number(e.target.value))}
                 >
-                    <option value="">Select bot</option>
+                    <option value="">{activeBots.length ? "Select bot" : "No active bots"}</option>
 
-                    {community.bots.map((bot) => (
+                    {activeBots.map((bot) => (
                         <option
                             key={bot.id}
                             value={bot.id}
@@ -156,6 +178,7 @@ function CommunityDetailsPage() {
 
                 <button
                     onClick={handleSendMessage}
+                    disabled={!activeBots.some(bot => bot.id === selectedBotId)}
                     className="btn"
                 >
                     Send to telegram
@@ -178,6 +201,7 @@ function CommunityDetailsPage() {
                                 <th>Name</th>
                                 <th>Type</th>
                                 <th>Username</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -199,6 +223,20 @@ function CommunityDetailsPage() {
                                             {bot.telegramUsername}
                                         </a>
                                     </td>
+
+                                    <td>
+                                        <button
+                                            className="btn"
+                                            onClick={() => {
+                                                if (bot.id) {
+                                                    handleRemoveBot(bot.id, bot.name);
+                                                }
+                                            }}
+                                        >
+                                            Disconnect
+                                        </button>
+                                    </td>
+
                                 </tr>
                             ))}
                         </tbody>

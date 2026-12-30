@@ -13,3 +13,15 @@ export interface Community {
     bots: Bot[];
 
 }
+
+export type UpdateCommunityRequest = Pick<
+    Community,
+    "name" |
+    "telegramLink" |
+    "category" |
+    "description" |
+    "status" |
+    "chatId"
+>;
+
+export type CreateCommunityRequest = UpdateCommunityRequest;

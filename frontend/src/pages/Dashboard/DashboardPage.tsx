@@ -1,20 +1,18 @@
 import {Link} from "react-router-dom";
-import {useEffect, useState} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {getDashboardStats} from "../../services/dashboardService";
 import type {DashboardStats} from "../../models/DashboardStats";
 import "../../components/ui/Dashboard.css";
+import "../../components/ui/Button.css";
 
 function DashboardPage() {
 
-    const [stats, setStats] = useState<DashboardStats | null>(null)
+    const [stats, setStats] = useState<DashboardStats | null>(null);
 
-    useEffect(() => {
-        getDashboardStats().then(setStats);
-    }, []);
+    const state = usePageLoad(getDashboardStats, setStats);
 
-    if (!stats) {
-        return <div>Loading...</div>
-    }
+    if (state || !stats) return state;
 
     return (
         <div>
@@ -60,8 +58,8 @@ function DashboardPage() {
                 </div>
 
                 <div style={cardStyle}>
-                    <h3>Campaigns</h3>
-                    <h1>0</h1>
+                    <h3>Active campaigns</h3>
+                    <h1>{stats.activeCampaigns}</h1>
                 </div>
 
             </div>

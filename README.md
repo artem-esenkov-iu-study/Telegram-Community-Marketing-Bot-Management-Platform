@@ -6,7 +6,7 @@ Telegram Community Marketing Bot Management Platform is a student full-stack web
 
 The application allows the user to manage Telegram bots, communities, bot-community relationships, dashboard statistics, and message sending from a selected bot to a selected Telegram community.
 
-The project was developed for the IU course **Project Java and Web Development (DLBCSPJWD01)**.
+The project began in the IU course **Project Java and Web Development (DLBCSPJWD01)** and was extended for **Project Software Engineering (DLBCSPSE01)**.
 
 The main purpose of the application is to demonstrate a working web application with:
 
@@ -17,7 +17,18 @@ The main purpose of the application is to demonstrate a working web application 
 - responsive browser-based UI,
 - and integration with Telegram bot functionality.
 
-For demonstration purposes, prepared Telegram bots, bot tokens, demo communities, and chat IDs can be used. These demo credentials do not contain private personal information and were created only for public project demonstration.
+<!-- UPDATED: Demo credentials -->
+Use a dedicated Telegram bot and a test community for the demo. Create your own token through BotFather and enter it in the local app. Keep tokens and database passwords out of Git, screenshots and submission materials.
+
+## Recent Improvements
+
+- The backend encrypts bot tokens with AES-256-GCM and reads the encryption key and database credentials from environment variables.
+- When a bot is added or its token or username changes, the backend calls Telegram's `getMe` method to verify the bot's identity.
+- The backend validates request DTOs and returns consistent error responses. The interface lets users retry failed page loads.
+- The dashboard reflects changes to bot and community assignments. Inactive bots stay connected but cannot send messages through the panel.
+- Automated tests cover token encryption, bot verification and sending restrictions.
+
+This academic prototype runs locally. Linking a bot in the panel does not add it to a Telegram chat or verify its posting permissions.
 
 ## Product Features
 
@@ -156,7 +167,7 @@ Before running the application, the following software should be installed:
 
 - Java 21 or newer
 - Maven or the included Maven Wrapper
-- Node.js 18 or newer
+- Node.js 24 LTS (tested version)
 - npm
 - PostgreSQL
 - Git
@@ -200,22 +211,39 @@ The database connection settings are located in:
 src/main/resources/application.properties
 ```
 
-Example local configuration:
+<!-- UPDATED: Environment configuration -->
+### Environment Configuration
 
-```
-spring.datasource.url=jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform
-spring.datasource.username=postgres
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+Set these variables in the environment that starts the Spring Boot backend. Keep the placeholders in `application.properties` unchanged.
+
+| Variable | Local setup |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform` |
+| `DB_USERNAME` | PostgreSQL role with access to the project database |
+| `DB_PASSWORD` | Password for that role |
+| `BOT_ENCRYPTION_KEY` | Base64-encoded 32-byte random key reserved for bot token encryption |
+
+Keep the same encryption key across restarts. Store a backup separately from the database. Once encrypted tokens are in use, a different key cannot decrypt them. This key is separate from the Telegram token issued by BotFather.
+
+For a new installation, generate the key once. In a private PowerShell terminal, run the following command and save its output in a password manager before continuing. Skip this step if you already have a key.
+
+```powershell
+$key = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $rng.GetBytes($key) } finally { $rng.Dispose() }
+[Convert]::ToBase64String($key)
 ```
 
-If your local PostgreSQL username or password is different, update these values:
+For a local Windows session, open PowerShell in the project root and run the following commands. Enter the password and saved key at the prompts.
 
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform"
+$env:DB_USERNAME = Read-Host "PostgreSQL role"
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Database password" -AsSecureString)).Password
+$env:BOT_ENCRYPTION_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Base64 encryption key" -AsSecureString)).Password
 ```
-spring.datasource.username=YOUR_POSTGRES_USERNAME
-spring.datasource.password=YOUR_POSTGRES_PASSWORD
-```
+
+These settings apply to the current terminal and its child processes. If you use an IDE run configuration, supply the same variables there. Never put secrets in frontend variables or commit them to the repository.
 
 Hibernate automatically creates and updates the required database tables because the application uses:
 
@@ -289,11 +317,8 @@ Create the database if it does not already exist:
 CREATE DATABASE "Telegram-Community-Marketing-Bot-Management-Platform";
 ```
 
-Check the database username and password in:
-
-```
-src/main/resources/application.properties
-```
+<!-- UPDATED: Backend startup -->
+Set the [environment variables](#environment-configuration) before starting the backend. Run the next command in the same terminal.
 
 ### 3. Start the Backend
 
@@ -302,7 +327,7 @@ From the root project folder, run:
 On Windows:
 
 ```
-mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 On macOS / Linux:
@@ -446,7 +471,8 @@ Important conditions:
 - the bot must have permission to send messages,
 - the backend must be running.
 
-For demonstration, the prepared demo bots and demo communities can be used. Alternatively, new bots can be created through BotFather and connected to a new Telegram community.
+<!-- UPDATED: Telegram demo -->
+For the demo, use the test bot you created through BotFather. Add it to the test community, grant it permission to send messages, and link both records in the application.
 
 ## Local Execution Note
 
@@ -468,7 +494,8 @@ http://localhost:5173
 
 ### Backend Test Command
 
-From the project root:
+<!-- UPDATED: Test environment -->
+From the project root, use the same terminal with the backend environment variables set.
 
 ```
 mvn test
@@ -483,7 +510,7 @@ or with Maven Wrapper:
 On Windows:
 
 ```
-mvnw.cmd test
+.\mvnw.cmd test
 ```
 
 ### Frontend Build Command
@@ -505,12 +532,13 @@ frontend/dist
 
 ### Backend does not start
 
+<!-- UPDATED: Database troubleshooting -->
 Check that:
 
 - Java 21 or newer is installed,
 - PostgreSQL is running,
 - the database exists,
-- the database username and password are correct,
+- `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` are set in the backend process and match the local database,
 - port 8080 is free.
 
 ### Frontend does not start
@@ -546,6 +574,6 @@ Check that:
 Artem Esenkov,
 IU14096930
 
-Course: Project Java and Web Development  
-Course Code: DLBCSPJWD01  
+Course: Project Software Engineering  
+Course Code: DLBCSPSE01  
 International University of Applied Sciences

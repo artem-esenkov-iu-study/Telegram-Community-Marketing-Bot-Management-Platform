@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.artem_esenkov_iu_study.model.Bot;
 import com.artem_esenkov_iu_study.service.BotService;
+import com.artem_esenkov_iu_study.dto.BotRequest;
+import jakarta.validation.Valid;
+
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
@@ -37,8 +40,8 @@ public class BotController {
 
 
     @PostMapping("/bots")
-    public Bot createBot(@RequestBody Bot bot) {
-        return botService.createBot(bot);
+    public Bot createBot(@Valid @RequestBody BotRequest request) {
+        return botService.createBot(request.toBot());
     }
     
 
@@ -49,8 +52,8 @@ public class BotController {
 
 
     @PutMapping("bots/{id}")
-    public Bot updateBot(@PathVariable Long id, @RequestBody Bot bot) {
-        return botService.updateBot(id, bot);
+    public Bot updateBot(@PathVariable Long id, @Valid @RequestBody BotRequest request) {
+        return botService.updateBot(id, request.toBot());
     }
 
 }    

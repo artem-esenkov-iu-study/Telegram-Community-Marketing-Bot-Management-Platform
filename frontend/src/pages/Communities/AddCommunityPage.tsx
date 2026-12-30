@@ -1,6 +1,7 @@
 import {useState} from "react"
 import {addCommunity} from "../../services/communityService"
 import {useNavigate} from "react-router-dom";
+import {getApiError} from "../../api/getApiError";
 import "../../components/ui/Form.css";
 import "../../components/ui/Button.css";
 
@@ -25,16 +26,13 @@ function AddCommunityPage() {
                 category,
                 description,
                 status: "active",
-                memberCount: "0",
                 chatId,
-                bots: []
             });
 
             navigate("/communities");
 
         } catch (error) {
-            console.error(error);   
-            alert("Failed to add community");
+            alert(getApiError(error, "Failed to add community"));
         }
 
     };

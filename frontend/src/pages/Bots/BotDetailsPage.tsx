@@ -1,6 +1,8 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
+import {usePageLoad} from "../../components/usePageLoad";
 import {useParams, useNavigate} from "react-router-dom";
 import {getBotById, deleteBot} from "../../services/botService";
+import {getApiError} from "../../api/getApiError";
 import type {Bot} from "../../models/Bot";
 import "../../components/ui/DetailsPage.css";
 
@@ -10,15 +12,9 @@ function BotDetailsPage() {
     const [bot, setBot] = useState<Bot | null>(null);
     const navigate = useNavigate();
 
+    const state = usePageLoad(() => getBotById(Number(id)), setBot);
 
-    useEffect(() => {
-        if (id) {getBotById(Number(id)).then(setBot);}
-    }, [id]);
-
-    if (!bot) {
-        return <div>Loading...</div>;
-    }
-
+    if (state || !bot) return state;
 
     const handleDelete = async () => {
 
@@ -31,8 +27,8 @@ function BotDetailsPage() {
             if (!bot?.id) return;
             await deleteBot(bot.id);
             navigate("/bots");
-        } catch {
-            alert("Failed to delete bot");
+        } catch (error) {
+            alert(getApiError(error, "Failed to delete bot"));
         }
 
     };

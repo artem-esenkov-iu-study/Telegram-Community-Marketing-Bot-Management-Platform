@@ -31,3 +31,25 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment variables ###
+.env
+.env.*
+!.env.example
+
+### Local configuration ###
+application-local.properties
+application-secrets.properties
+application-local.yml
+application-secrets.yml
+
+### Private keys and certificates ###
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+### Logs ###
+*.log
+logs/

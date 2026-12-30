@@ -1,8 +1,9 @@
-import {Outlet} from "react-router-dom";
+import {Outlet, useLocation} from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 
 function MainLayout() {
 
+    const location = useLocation();
     const isMobile = window.innerWidth <= 768;
 
     return (
@@ -23,7 +24,7 @@ function MainLayout() {
                     overflowX: "hidden",
                 }}
             >
-                <Outlet />
+                <Outlet key={location.pathname} />
             </main>
         </div>
     );
