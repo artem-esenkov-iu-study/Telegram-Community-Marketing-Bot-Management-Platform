@@ -36,7 +36,7 @@ $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
 $form.Font = New-Object Drawing.Font('Segoe UI', 10)
-$form.ClientSize = New-Object Drawing.Size(520, 353)
+$form.ClientSize = New-Object Drawing.Size(520, 423)
 $form.AutoScaleMode = 'Dpi'
 
 function Add-IUField($Kind, $Top, $Caption) {
@@ -52,16 +52,18 @@ $passwordBox = Add-IUField TextBox 78 ''
 $null = Add-IUField Label 118 'BOT_ENCRYPTION_KEY  (existing Base64 key, not a bot token)'
 $keyBox = Add-IUField TextBox 145 ''
 $hint = Add-IUField Label 180 ''
-$note = Add-IUField Label 218 'Ctrl+V to paste. These fields are not saved to disk.'
+$null = Add-IUField Label 215 'Gemini API key (optional)'
+$geminiBox = Add-IUField TextBox 242 ''
+$note = Add-IUField Label 288 'Ctrl+V to paste. These fields are not saved to disk.'
 $note.Height = 45
-$start = Add-IUField Button 273 'Start backend'
-$start.SetBounds(22, 273, 306, 45)
-$cancel = Add-IUField Button 273 'Cancel'
-$cancel.SetBounds(340, 273, 158, 45)
+$start = Add-IUField Button 343 'Start backend'
+$start.SetBounds(22, 343, 306, 45)
+$cancel = Add-IUField Button 343 'Cancel'
+$cancel.SetBounds(340, 343, 158, 45)
 $cancel.DialogResult = 'Cancel'
 $form.CancelButton = $cancel
 $form.AcceptButton = $start
-foreach ($box in @($passwordBox, $keyBox)) {
+foreach ($box in @($passwordBox, $keyBox, $geminiBox)) {
     $box.UseSystemPasswordChar = $true
     $box.ShortcutsEnabled = $true
     $box.Add_KeyDown({
@@ -101,6 +103,11 @@ try {
     $launch.EnvironmentVariables['DB_PASSWORD'] = $passwordBox.Text
     $launch.EnvironmentVariables['BOT_ENCRYPTION_KEY'] = Get-IUKey $keyBox.Text
     $launch.EnvironmentVariables['SERVER_ADDRESS'] = '127.0.0.1'
+    $launch.EnvironmentVariables.Remove('GEMINI_API_KEY')
+
+    if (-not [string]::IsNullOrWhiteSpace($geminiBox.Text)) {$launch.EnvironmentVariables['GEMINI_API_KEY'] = $geminiBox.Text.Trim()}
+
+    $geminiBox.Clear()
     $passwordBox.Clear()
     $keyBox.Clear()
     $process = [Diagnostics.Process]::Start($launch)

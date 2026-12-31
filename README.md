@@ -1,231 +1,37 @@
 # Telegram Community Marketing Bot Management Platform
 
-## Project Description
+This local, single-operator application manages Telegram bots and communities. An operator can verify a bot, assign it to a community, send a message from the community details page and check the dashboard. The dashboard assistant answers questions about the same stored data.
 
-Telegram Community Marketing Bot Management Platform is a student full-stack web application for managing Telegram marketing bots and Telegram communities from one browser-based interface.
+The project started in **Project Java and Web Development (DLBCSPJWD01)** at IU and was extended for **Project Software Engineering (DLBCSPSE01)**.
 
-The application allows the user to manage Telegram bots, communities, bot-community relationships, dashboard statistics, and message sending from a selected bot to a selected Telegram community.
+## Local deployment
 
-The project began in the IU course **Project Java and Web Development (DLBCSPJWD01)** and was extended for **Project Software Engineering (DLBCSPSE01)**.
+Use a private workstation. The API has no user login, per-user permissions or request quotas. Keep it on loopback. The Windows startup form supplies settings to the backend process. It does not authenticate users.
 
-The main purpose of the application is to demonstrate a working web application with:
+### 1. Prepare the environment
 
-- a frontend,
-- a backend,
-- database persistence,
-- dynamic interaction between frontend and backend,
-- responsive browser-based UI,
-- and integration with Telegram bot functionality.
+Install JDK 21, Apache Maven 3.9, PostgreSQL and Node.js 24 with npm. Check `java -version`, `mvn -version`, `node -v` and `npm -v`. The first build needs access to dependency repositories. Use an installed Maven because this checkout lacks the wrapper configuration.
 
-<!-- UPDATED: Demo credentials -->
-Use a dedicated Telegram bot and a test community for the demo. Create your own token through BotFather and enter it in the local app. Keep tokens and database passwords out of Git, screenshots and submission materials.
+Clone the repository or extract the project archive. Start in the directory containing `pom.xml` and `Start-IU.ps1`.
 
-## Recent Improvements
-
-- The backend encrypts bot tokens with AES-256-GCM and reads the encryption key and database credentials from environment variables.
-- When a bot is added or its token or username changes, the backend calls Telegram's `getMe` method to verify the bot's identity.
-- The backend validates request DTOs and returns consistent error responses. The interface lets users retry failed page loads.
-- The dashboard reflects changes to bot and community assignments. Inactive bots stay connected but cannot send messages through the panel.
-- Automated tests cover token encryption, bot verification and sending restrictions.
-
-This academic prototype runs locally. Linking a bot in the panel does not add it to a Telegram chat or verify its posting permissions.
-
-## Product Features
-
-The application provides the following main features:
-
-1. **Bot Management**
-
-   The user can create, view, edit, and delete Telegram bot records.
-
-2. **Community Management**
-
-   The user can create, view, edit, and delete Telegram community records.
-
-3. **Bot and Community Assignment**
-
-   Bots can be connected with communities. This makes it possible to define which bot is responsible for which Telegram community.
-
-4. **Dashboard**
-
-   The dashboard displays current statistics based on the data stored in the application, for example:
-
-   - number of active bots,
-   - number of active communities,
-   - number of subscribers/audience members.
-
-5. **Telegram Message Sending**
-
-   On the Community Details page, the user can select a bot and send a message to the connected Telegram community from that bot.
-
-6. **Responsive Web Interface**
-
-   The application can be used in a browser and adapts to different screen sizes.
-
-## Architecture
-
-The project consists of two main parts:
-
-### Backend
-
-The backend is implemented with **Java Spring Boot**.
-
-It is located in the root project structure:
-
-```
-src/main/java
-src/main/resources
-pom.xml
+```sh
+git clone https://github.com/artem-esenkov-iu-study/Telegram-Community-Marketing-Bot-Management-Platform.git
+cd Telegram-Community-Marketing-Bot-Management-Platform
 ```
 
-The backend is responsible for:
+Start PostgreSQL on port 5432. For a fresh installation, run this statement once in a PostgreSQL query tool connected to an existing database.
 
-- REST API endpoints,
-- business logic,
-- database communication,
-- storing bots and communities,
-- assigning bots to communities,
-- providing dashboard statistics,
-- sending Telegram messages through Telegram Bot API.
-
-### Frontend
-
-The frontend is implemented with **React and TypeScript**.
-
-It is located in:
-
-```
-frontend/
-```
-
-The frontend is responsible for:
-
-- user interface,
-- pages and navigation,
-- forms for bots and communities,
-- dashboard display,
-- calling backend REST API endpoints,
-- sending user actions to the backend.
-
-### Database
-
-The application uses **PostgreSQL** as a local database.
-
-The backend communicates with PostgreSQL through Spring Data JPA / Hibernate.
-
-### Local Application Flow
-
-```
-Browser
-   ↓
-React Frontend
-   ↓
-Spring Boot REST API
-   ↓
-PostgreSQL Database
-
-For Telegram message sending:
-
-React Frontend
-   ↓
-Spring Boot Backend
-   ↓
-Telegram Bot API
-   ↓
-Telegram Community / Chat
-```
-
-## Technology Stack
-
-### Backend
-
-- Java 21
-- Spring Boot
-- Spring Web
-- Spring Data JPA
-- PostgreSQL
-- Maven
-- Lombok
-- Telegram Bot API / Telegram Bots client
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Axios
-- React Router
-- CSS / UI components
-
-### Database
-
-- PostgreSQL
-
-## System Requirements
-
-Before running the application, the following software should be installed:
-
-- Java 21 or newer
-- Maven or the included Maven Wrapper
-- Node.js 24 LTS (tested version)
-- npm
-- PostgreSQL
-- Git
-- A modern web browser, for example Chrome, Firefox, Edge, or Safari
-
-## Project Structure
-
-```
-Telegram-Community-Marketing-Bot-Management-Platform/
-│
-├── frontend/
-│   ├── src/
-│   ├── package.json
-│   └── vite.config.ts
-│
-├── src/
-│   └── main/
-│       ├── java/
-│       └── resources/
-│           └── application.properties
-│
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── README.md
-```
-
-## Database Setup
-
-The application uses a local PostgreSQL database.
-
-Create a database with the following name:
-
-```
+```sql
 CREATE DATABASE "Telegram-Community-Marketing-Bot-Management-Platform";
 ```
 
-The database connection settings are located in:
+Hibernate uses `ddl-auto=update` and the database role needs permission to create and update tables. Back up existing data before upgrading. An older installation may still contain legacy plaintext columns. Schema updates alone do not guarantee migration or removal of old tokens. Use a fresh demo database if the old schema has not been reviewed.
 
-```
-src/main/resources/application.properties
-```
+### 2. Prepare the encryption key
 
-<!-- UPDATED: Environment configuration -->
-### Environment Configuration
+For an existing database, reuse the original `BOT_ENCRYPTION_KEY`. Replacing it prevents decryption of previously saved tokens. Keep a backup in a password manager separate from the database.
 
-Set these variables in the environment that starts the Spring Boot backend. Keep the placeholders in `application.properties` unchanged.
-
-| Variable | Local setup |
-| --- | --- |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform` |
-| `DB_USERNAME` | PostgreSQL role with access to the project database |
-| `DB_PASSWORD` | Password for that role |
-| `BOT_ENCRYPTION_KEY` | Base64-encoded 32-byte random key reserved for bot token encryption |
-
-Keep the same encryption key across restarts. Store a backup separately from the database. Once encrypted tokens are in use, a different key cannot decrypt them. This key is separate from the Telegram token issued by BotFather.
-
-For a new installation, generate the key once. In a private PowerShell terminal, run the following command and save its output in a password manager before continuing. Skip this step if you already have a key.
+For a **new database only**, generate a random 32-byte key once in a private PowerShell window. Save the Base64 output securely. Keep it out of screenshots and Git.
 
 ```powershell
 $key = New-Object byte[] 32
@@ -234,346 +40,107 @@ try { $rng.GetBytes($key) } finally { $rng.Dispose() }
 [Convert]::ToBase64String($key)
 ```
 
-For a local Windows session, open PowerShell in the project root and run the following commands. Enter the password and saved key at the prompts.
+### 3. Start the backend
+
+**Windows launcher.** From PowerShell in the project root, run the following command.
 
 ```powershell
-$env:DB_URL = "jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform"
-$env:DB_USERNAME = Read-Host "PostgreSQL role"
-$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Database password" -AsSecureString)).Password
-$env:BOT_ENCRYPTION_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Base64 encryption key" -AsSecureString)).Password
+.\Start-IU.ps1
 ```
 
-These settings apply to the current terminal and its child processes. If you use an IDE run configuration, supply the same variables there. Never put secrets in frontend variables or commit them to the repository.
+The launcher uses the database above at `localhost:5432` with role `postgres`. Enter its password and the saved Base64 key. Leave the optional Gemini field empty for a local-only assistant, even if the parent shell has a Gemini key. Click **Start backend** and keep the terminal open.
 
-Hibernate automatically creates and updates the required database tables because the application uses:
+**Manual startup.** For another PostgreSQL role, another OS or an IDE, supply the following variables to the backend process and run `mvn spring-boot:run` in the project root. Keep the placeholders in `src/main/resources/application.properties` unchanged.
 
-```
-spring.jpa.hibernate.ddl-auto=update
-```
+| Variable | Value |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/Telegram-Community-Marketing-Bot-Management-Platform` |
+| `DB_USERNAME` | PostgreSQL role for this database |
+| `DB_PASSWORD` | Password for the role |
+| `BOT_ENCRYPTION_KEY` | Saved Base64 encryption key |
+| `GEMINI_API_KEY` | Optional server-side key for classifying unfamiliar questions |
+| `SERVER_ADDRESS` | Defaults to `127.0.0.1`. Keep this default for local use. |
 
-## Telegram Bot and Chat ID Information
+[Backend health](http://127.0.0.1:8080/health) should return `OK`. Check [dashboard statistics](http://127.0.0.1:8080/dashboard/stats) separately to exercise database access.
 
-To send a message to a Telegram community, the application needs:
+### 4. Start the frontend
 
-1. a Telegram bot token,
-2. a Telegram chat ID / audience ID.
+In a second terminal at the project root, run these commands. Repeat `npm ci` only for a fresh installation or after dependencies change.
 
-New Telegram bot and a new Telegram community can be created manually.
-
-### How to Create a Telegram Bot
-
-1. Open Telegram.
-2. Search for **BotFather**.
-3. Start a chat with BotFather.
-4. Use the command:
-
-```
-/newbot
-```
-
-5. Follow the instructions from BotFather.
-6. BotFather will provide a bot token.
-7. Use this token in the application when creating or configuring a bot.
-
-### How to Get a Telegram Chat ID
-
-A chat ID is required so that the backend knows where the selected bot should send the message.
-
-A simple way to get the chat ID is:
-
-1. Create or open a Telegram group/community.
-2. Add the created Telegram bot to this group/community.
-3. Send at least one test message in the group.
-4. Use a Telegram chat ID helper bot or Telegram Bot API request to identify the chat ID.
-5. Save this chat ID in the community record inside the web application.
-
-Important: the bot must be added to the Telegram community and must have permission to send messages there.
-
-## Installation and Running the Application
-
-### 1. Clone or Unzip the Project
-
-If using GitHub:
-
-```
-git clone https://github.com/artem-esenkov-iu-study/Telegram-Community-Marketing-Bot-Management-Platform.git
-```
-
-Then open the project folder:
-
-```
-cd Telegram-Community-Marketing-Bot-Management-Platform
-```
-
-If using the submitted ZIP file, unzip it and open the project root folder.
-
-### 2. Start PostgreSQL
-
-Make sure PostgreSQL is running locally.
-
-Create the database if it does not already exist:
-
-```
-CREATE DATABASE "Telegram-Community-Marketing-Bot-Management-Platform";
-```
-
-<!-- UPDATED: Backend startup -->
-Set the [environment variables](#environment-configuration) before starting the backend. Run the next command in the same terminal.
-
-### 3. Start the Backend
-
-From the root project folder, run:
-
-On Windows:
-
-```
-.\mvnw.cmd spring-boot:run
-```
-
-On macOS / Linux:
-
-```
-./mvnw spring-boot:run
-```
-
-Alternatively, if Maven is installed globally:
-
-```
-mvn spring-boot:run
-```
-
-The backend should start on:
-
-```
-http://localhost:8080
-```
-
-### 4. Start the Frontend
-
-Open a second terminal and go to the frontend folder:
-
-```
+```sh
 cd frontend
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-Install frontend dependencies:
+Open [the application](http://localhost:5173). The frontend calls `http://localhost:8080`. Use the exact frontend origin above because the assistant controller restricts browser requests to it. A different port or hostname can cause a connection error. To check the phone layout, use browser device emulation. A phone's localhost refers to the phone itself.
 
-```
-npm install
-```
+Stop each process with Ctrl+C in its terminal. On subsequent runs start PostgreSQL, the backend with the same encryption key, and the frontend.
 
-Start the frontend:
+## Using the application
 
-```
-npm run dev
-```
+### Bots and communities
 
-The frontend should start on:
+Create a dedicated test bot with `/newbot` in Telegram's BotFather. Enter its username and token in the local bot form. The backend checks the identity through Telegram's `getMe` when creating a bot or changing its username or token. It encrypts saved tokens using AES-256-GCM. API responses expose a token configuration flag and omit token values.
 
-```
-http://localhost:5173
-```
+Create a community with its Telegram chat ID. New communities start with a member count of zero. Assign the bot in the panel. Separately add the bot to the Telegram chat and grant posting permission. The panel assignment alone cannot do this. To send a real message, open the community details page, select an active bot, review the destination and send only to an authorized test chat.
 
-Open this address in the browser.
+### Dashboard assistant
 
-## How to Use the Application
+Open the floating assistant button. The chat uses a compact desktop window and a full-screen layout on small screens. Choose **Total subscribers**, **Active bots**, **Active communities** or **Quick summary**. After a response, use **Quick questions** to choose another topic or **Back to chat** to return. History and drafts stay in memory while navigating within the layout and disappear on reload.
 
-1. Start PostgreSQL.
-2. Start the Spring Boot backend.
-3. Start the React frontend.
-4. Open the application in the browser.
-5. Create or use demo Telegram bot records.
-6. Create or use demo community records.
-7. Assign bots to communities.
-8. Open the dashboard to view current statistics.
-9. Open a community details page.
-10. Select a bot and send a test message to the Telegram community.
+Subscription totals sum stored community member counts, including inactive communities. Someone in multiple communities can count more than once. Opening community details triggers a refresh through an active linked bot with a configured token. If Telegram is unavailable, the last saved count remains. Asking the assistant reads the database without triggering a Telegram refresh. Campaign statistics, historical trends, unique users and individual community figures are outside the assistant's scope. The assistant cannot send messages or edit records.
 
-## Testing Description
+### How questions are processed
 
-The application was tested manually with the following main test scenarios.
+React sends one question to the Spring Boot controller. The backend normalizes case, punctuation and spaces, then checks English rules. A matching rule needs no Gemini call. On a rule miss the service checks an in-memory Caffeine cache. Concurrent identical normalized questions can share a classification in progress.
 
-### 1. CRUD Functionality for Bots and Communities
+With a configured key, an uncached question may be sent to Gemini with classification instructions and a fixed list of allowed topics. **Never type credentials or personal data into chat.** The application does not append dashboard records, bot tokens or conversation history to the question. The backend validates the returned topic and builds the answer from current PostgreSQL data through `DashboardService`.
 
-This test checks the main create, read, update, and delete functionality.
+Caffeine retains normalized questions and supported topics for up to 48 hours after insertion, with a limit of 10,000 entries. It stores no dashboard totals. Different wording can still cause separate calls. Unsupported classifications and failed requests are not cached. Restarting the backend clears the cache and counters.
 
-Test actions:
+- `LOCAL` indicates a rule match.
+- `CACHE` indicates reuse of a saved topic.
+- `SHARED` indicates reuse of another request's classification.
+- `GEMINI` indicates a valid model classification, which can include `UNSUPPORTED`.
+- `FALLBACK` indicates that no classification was available, for example when the key is absent or the provider fails.
 
-- create a new bot,
-- view the bot in the bot list,
-- edit bot information,
-- delete the bot,
-- create a new community,
-- view the community in the community list,
-- edit community information,
-- delete the community,
-- assign a bot to a community,
-- check that the relationship between bot and community is displayed correctly.
+## Verification
 
-Expected result:
+Run the following checks from the project root. Backend tests use mock HTTP responses and do not require live Telegram or Gemini credentials.
 
-- New records are saved correctly.
-- Existing records are displayed correctly.
-- Edited records are updated in the database.
-- Deleted records are removed from the application.
-- Bot-community assignments are stored and displayed correctly.
-
-### 2. Dashboard Dynamic Functionality
-
-This test checks one of the main dynamic frontend-backend interactions.
-
-The dashboard receives data from the backend and displays actual statistics based on the current database content.
-
-Displayed statistics include, for example:
-
-- number of active bots,
-- number of communities,
-- number of active subscribers / audience members.
-
-Test actions:
-
-- open the dashboard,
-- check the displayed numbers,
-- add or delete bot/community data,
-- return to the dashboard,
-- check whether the dashboard values are updated.
-
-Expected result:
-
-- The dashboard loads actual data from the backend.
-- The displayed values reflect the current state of the database.
-- Changes in bots or communities-related data affect the dashboard statistics.
-
-### 3. Sending Telegram Messages from Community Details Page
-
-This test checks the Telegram integration.
-
-Test actions:
-
-- open a Community Details page,
-- select a Telegram bot,
-- enter a message,
-- send the message,
-- check the Telegram community/chat.
-
-Expected result:
-
-- The frontend sends the message request to the backend.
-- The backend uses the selected bot token.
-- The message is sent to the chat ID connected with the selected community.
-- The message appears in the Telegram community/chat.
-
-Important conditions:
-
-- the bot token must be valid,
-- the chat ID must be correct,
-- the bot must be added to the Telegram group/community,
-- the bot must have permission to send messages,
-- the backend must be running.
-
-<!-- UPDATED: Telegram demo -->
-For the demo, use the test bot you created through BotFather. Add it to the test community, grant it permission to send messages, and link both records in the application.
-
-## Local Execution Note
-
-The project is intended to run locally for the portfolio submission.
-
-The examiner can run the application locally by starting:
-
-1. PostgreSQL,
-2. the Spring Boot backend,
-3. the React frontend.
-
-After that, the application is available in the browser at:
-
-```
-http://localhost:5173
-```
-
-## Build Commands
-
-### Backend Test Command
-
-<!-- UPDATED: Test environment -->
-From the project root, use the same terminal with the backend environment variables set.
-
-```
+```sh
 mvn test
-```
-
-or with Maven Wrapper:
-
-```
-./mvnw test
-```
-
-On Windows:
-
-```
-.\mvnw.cmd test
-```
-
-### Frontend Build Command
-
-From the frontend folder:
-
-```
 cd frontend
+npm run lint
 npm run build
 ```
 
-The production build is generated in:
+On Windows, run `.\Start-IU.ps1 -SelfTest` from the root to check encryption key format handling without opening the form. The frontend build writes to `frontend/dist`. Serving these static files alone does not start the API.
 
+For a local smoke test, open [assistant metrics](http://127.0.0.1:8080/assistant/metrics), note `geminiAttempts`, and try all four quick questions. Compare the answers with the dashboard. Each should report `LOCAL` and the attempt counter should stay unchanged if no other requests are running. Repeating a rule match still returns `LOCAL`. A cache hit requires a previously classified question outside the rules.
+
+```powershell
+$body = @{ question = "How many active bots do I have?" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8080/assistant/ask" -ContentType "application/json" -Body $body
 ```
-frontend/dist
-```
+
+Blank questions and questions longer than 500 characters should return HTTP 400. Validation can reject a request before the service records it. The metrics endpoint reports aggregate counts and mean service time. A fallback can be a successful HTTP response, so check the source as well as the failure count.
 
 ## Troubleshooting
 
-### Backend does not start
+- **Backend fails to start.** Check Maven's JDK, database name, role privileges, password, key format and port 8080. A valid key length does not prove that the key matches existing records.
+- **No data in the browser.** Verify both backend URLs, check that port 5173 is free and open the exact localhost address above.
+- **Only quick questions work.** This is expected without Gemini. For external classification, check the backend key, configured model, network and quota. Never put keys in frontend code or logs.
+- **Telegram delivery fails.** Check the bot status, chat ID, assignment and Telegram permissions. Keep the development-only test endpoint disabled for normal use.
 
-<!-- UPDATED: Database troubleshooting -->
-Check that:
+## Scope and limitations
 
-- Java 21 or newer is installed,
-- PostgreSQL is running,
-- the database exists,
-- `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` are set in the backend process and match the local database,
-- port 8080 is free.
-
-### Frontend does not start
-
-Check that:
-
-- Node.js and npm are installed,
-- you are inside the `frontend` folder,
-- `npm install` was executed,
-- port 5173 is free.
-
-### Frontend does not load data
-
-Check that:
-
-- backend is running on `http://localhost:8080`,
-- frontend is running on `http://localhost:5173`,
-- PostgreSQL is running,
-- database connection is configured correctly.
-
-### Telegram message is not sent
-
-Check that:
-
-- the bot token is correct,
-- the chat ID is correct,
-- the bot was added to the Telegram group/community,
-- the bot has permission to send messages,
-- the backend is running.
+This prototype targets a small local dataset. Each supported question fetches current dashboard statistics, including a scan of community records. A larger deployment would need database aggregation, access controls, request limits and a review of data retention before shared use.
 
 ## Author
 
-Artem Esenkov,
-IU14096930
+Artem Esenkov, IU14096930
 
-Course: Project Software Engineering  
-Course Code: DLBCSPSE01  
-International University of Applied Sciences
+Project Software Engineering (DLBCSPSE01), IU International University of Applied Sciences
+
